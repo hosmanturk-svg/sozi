@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dîvânu Lugâti't-Türk | Dijital Tabu ve Kültür Kartları</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (Tarihi Başlıklar) & Plus Jakarta Sans (Okunaklı Arayüz) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Cinzel', 'serif'],
+                        'sans': ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        karahan: {
+                            dark: '#0B132B',
+                            navy: '#1C2541',
+                            slate: '#3A506B',
+                            turquoise: '#00A896',
+                            teal: '#028090',
+                            gold: '#D4AF37',
+                            goldLight: '#F3E5AB',
+                            crimson: '#9B2226',
+                            crimsonLight: '#AE2012',
+                            parchment: '#FDF8EE',
+                            parchmentDark: '#F4EBD9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Karahanlı & Selçuklu Geometrik Arka Plan Deseni */
+        body {
+            background-color: #0B132B;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(0, 168, 150, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%23d4af37' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M30 0l30 30-30 30L0 30z'/%3E%3Cpath d='M30 10l20 20-20 20-20-20z'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 3D Kart Çevirme (Flip) Animasyonu */
+        .perspective-1000 {
+            perspective: 1200px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Parşömen Kart Dokusu ve Altın Çerçeve */
+        .parchment-card {
+            background: linear-gradient(145deg, #FFFDF9 0%, #F7EFE0 100%);
+            box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(212, 175, 55, 0.45);
+        }
+
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1C2541;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 4px;
+        }
+
+        /* Süre Azaldığında Nabız Efekti */
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            50% { transform: scale(1.06); box-shadow: 0 0 25px 5px rgba(220, 38, 38, 0.8); }
+        }
+        .timer-urgent {
+            animation: urgentPulse 0.8s infinite;
+            background-color: #9B2226 !important;
+            border-color: #FCA5A5 !important;
+        }
+
+        /* Kart Giriş Animasyonu */
+        @keyframes cardPop {
+            0% { opacity: 0; transform: scale(0.92) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-card-pop {
+            animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ÜST KONTROL ÇUBUĞU (SMARTBOARD HEADER) -->
+    <header class="bg-karahan-navy/90 backdrop-blur-md border-b border-karahan-gold/30 sticky top-0 z-40 px-4 py-3 md:px-8 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo ve Başlık -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+                <div class="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-karahan-gold to-amber-700 flex items-center justify-center shadow-lg border border-amber-200/40 shrink-0">
+                    <!-- Selçuklu Yıldızı SVG -->
+                    <svg class="w-7 h-7 text-karahan-dark" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 1l2.8 6.2L21 4.4l-2.8 6.2L24 12l-5.8 1.4L21 19.6l-6.2-2.8L12 23l-2.8-6.2L3 19.6l2.8-6.2L0 12l5.8-1.4L3 4.4l6.2 2.8z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg md:text-2xl tracking-wide text-karahan-gold leading-tight">
+                        DÎVÂNU LUGÂTİ'T-TÜRK
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-300 font-medium">Akıllı Tahta Tabu & Kültür Kartları (100 Eser Kelimesi)</p>
+                </div>
+            </div>
+
+            <!-- Navigasyon & Akıllı Tahta Araçları -->
+            <div class="flex items-center gap-2 md:gap-3">
+                <button onclick="switchView('home')" id="nav-home" class="px-3 py-2 md:px-4 md:py-2.5 rounded-xl font-bold text-sm md:text-base transition-all bg-karahan-gold text-karahan-dark shadow-md flex items-center gap-2">
+                    <span>🏛️</span> <span class="hidden sm:inline">Ana Menü</span>
+                </button>
+                <button onclick="switchView('game-setup')" id="nav-game" class="px-3 py-2 md:px-4 md:py-2.5 rounded-xl font-bold text-sm md:text-base transition-all bg-karahan-slate/50 hover:bg-karahan-turquoise text-white border border-white/10 flex items-center gap-2">
+                    <span>⚔️</span> <span>Tabu Oyunu</span>
+                </button>
+                <button onclick="switchView('explore')" id="nav-explore" class="px-3 py-2 md:px-4 md:py-2.5 rounded-xl font-bold text-sm md:text-base transition-all bg-karahan-slate/50 hover:bg-karahan-turquoise text-white border border-white/10 flex items-center gap-2">
+                    <span>📜</span> <span>100 Kartı Keşfet</span>
+                </button>
+
+                <div class="h-7 w-px bg-white/15 mx-1"></div>
+
+                <!-- Ses Aç/Kapat -->
+                <button onclick="toggleSound()" id="sound-btn" title="Ses Efektleri" class="p-2.5 rounded-xl bg-karahan-slate/60 hover:bg-karahan-slate text-karahan-gold border border-karahan-gold/30 transition active:scale-95">
+                    <svg id="sound-on-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="sound-off-icon" class="w-6 h-6 hidden text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                </button>
+
+                <!-- Tam Ekran (Fullscreen) -->
+                <button onclick="toggleFullscreen()" title="Tam Ekran Modu" class="p-2.5 rounded-xl bg-karahan-turquoise/20 hover:bg-karahan-turquoise text-karahan-turquoise hover:text-white border border-karahan-turquoise/40 transition active:scale-95 flex items-center gap-1.5 font-bold text-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                    <span class="hidden lg:inline">Tam Ekran</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 flex flex-col justify-center max-w-7xl w-full mx-auto px-4 py-6 md:px-8">
+
+        <!-- 1. GÖRÜNÜM: ANA MENÜ (KARŞILAMA EKRANI) -->
+        <section id="view-home" class="animate-card-pop my-auto">
+            <div class="text-center max-w-4xl mx-auto mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-karahan-gold/15 border border-karahan-gold/40 text-karahan-gold font-bold text-sm mb-4">
+                    <span>📖 Kaşgarlı Mahmud • 1072 - 1074</span>
+                </div>
+                <h2 class="font-display text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight mb-4 leading-tight">
+                    Türk Kültürünün Hazinesini <span class="text-transparent bg-clip-text bg-gradient-to-r from-karahan-gold via-amber-200 to-karahan-turquoise">Oynayarak Keşfet!</span>
+                </h2>
+                <p class="text-slate-300 text-base sm:text-xl leading-relaxed max-w-2xl mx-auto">
+                    Dîvânu Lugâti't-Türk'ten seçilmiş <strong>100 otantik kelime</strong> ile sınıfta takım halinde Tabu oynayın veya 3 boyutlu dijital bilgi kartlarıyla eski Türk dünyasına yolculuk yapın.
+                </p>
+            </div>
+
+            <!-- İki Ana Mod Kartı -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto">
+                <!-- Tabu Oyunu Kartı -->
+                <div onclick="switchView('game-setup')" class="group cursor-pointer relative overflow-hidden rounded-3xl bg-gradient-to-br from-karahan-navy to-slate-900 border-2 border-karahan-gold/40 hover:border-karahan-gold p-8 shadow-2xl transition-all duration-300 hover:-translate-y-1.5">
+                    <div class="absolute -right-8 -top-8 w-40 h-40 bg-karahan-gold/10 rounded-full blur-2xl group-hover:bg-karahan-gold/25 transition"></div>
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-karahan-gold text-karahan-dark flex items-center justify-center text-3xl shadow-lg mb-6 font-bold">
+                        ⚔️
+                    </div>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3 group-hover:text-karahan-gold transition">
+                        Sınıf İçi Tabu Yarışması
+                    </h3>
+                    <p class="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed">
+                        A ve B takımlarını kurun! Yasaklı kelimeleri kullanmadan Karahanlı Türkçesi kelimeleri takım arkadaşlarınıza anlatın, puanları toplayın.
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <span class="text-sm font-bold text-karahan-gold">2 Takım • Süreli • Ses Efektli</span>
+                        <span class="px-4 py-2 rounded-xl bg-karahan-gold text-karahan-dark font-extrabold text-sm group-hover:translate-x-1 transition">Oyunu Başlat →</span>
+                    </div>
+                </div>
+
+                <!-- Keşfet & Çalışma Kartı -->
+                <div onclick="switchView('explore')" class="group cursor-pointer relative overflow-hidden rounded-3xl bg-gradient-to-br from-karahan-navy to-slate-900 border-2 border-karahan-turquoise/40 hover:border-karahan-turquoise p-8 shadow-2xl transition-all duration-300 hover:-translate-y-1.5">
+                    <div class="absolute -right-8 -top-8 w-40 h-40 bg-karahan-turquoise/10 rounded-full blur-2xl group-hover:bg-karahan-turquoise/25 transition"></div>
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-karahan-turquoise text-karahan-dark flex items-center justify-center text-3xl shadow-lg mb-6 font-bold">
+                        📜
+                    </div>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3 group-hover:text-karahan-turquoise transition">
+                        100 Kültür Kartını Keşfet
+                    </h3>
+                    <p class="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed">
+                        9 farklı tematik kategoride 100 kelimeyi inceleyin. Kartlara dokunarak günümüz Türkçesi anlamını ve Kaşgarlı Mahmud'un notlarını görün.
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                        <span class="text-sm font-bold text-karahan-turquoise">100 Kart • 9 Kategori • Rastgele Çekim</span>
+                        <span class="px-4 py-2 rounded-xl bg-karahan-turquoise text-karahan-dark font-extrabold text-sm group-hover:translate-x-1 transition">Kartları Aç →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Bilgi Rozetleri -->
+            <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto text-center">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+                    <div class="text-2xl font-black text-karahan-gold">100</div>
+                    <div class="text-xs text-slate-300 font-semibold">Otantik Eser Kelimesi</div>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+                    <div class="text-2xl font-black text-karahan-turquoise">9</div>
+                    <div class="text-xs text-slate-300 font-semibold">Kültürel & Tarihi Tema</div>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+                    <div class="text-2xl font-black text-amber-300">1072</div>
+                    <div class="text-xs text-slate-300 font-semibold">Yazılış Tarihi Mirası</div>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-3">
+                    <div class="text-2xl font-black text-emerald-400">100%</div>
+                    <div class="text-xs text-slate-300 font-semibold">Akıllı Tahta Uyumlu</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. GÖRÜNÜM: TABU OYUNU AYARLARI -->
+        <section id="view-game-setup" class="hidden animate-card-pop max-w-4xl mx-auto w-full">
+            <div class="bg-karahan-navy/95 border-2 border-karahan-gold/40 rounded-3xl p-6 sm:p-10 shadow-2xl">
+                <div class="text-center mb-8">
+                    <span class="text-karahan-gold font-bold text-sm uppercase tracking-widest">Yarışma Hazırlığı</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1">Tabu Oyunu Ayarları</h2>
+                </div>
+
+                <!-- Takım İsimleri -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-karahan-dark/70 p-5 rounded-2xl border border-karahan-turquoise/40">
+                        <label class="block text-karahan-turquoise font-extrabold text-sm uppercase tracking-wider mb-2">1. Takım Adı</label>
+                        <input type="text" id="teamA-input" value="Karahanlılar" maxlength="20" class="w-full bg-karahan-navy text-white text-xl font-bold px-4 py-3 rounded-xl border border-white/20 focus:border-karahan-turquoise focus:outline-none">
+                    </div>
+                    <div class="bg-karahan-dark/70 p-5 rounded-2xl border border-amber-500/40">
+                        <label class="block text-amber-400 font-extrabold text-sm uppercase tracking-wider mb-2">2. Takım Adı</label>
+                        <input type="text" id="teamB-input" value="Gazneliler" maxlength="20" class="w-full bg-karahan-navy text-white text-xl font-bold px-4 py-3 rounded-xl border border-white/20 focus:border-amber-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Süre, Pas Hakkı ve Kategori Seçimi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Tur Süresi -->
+                    <div class="bg-karahan-dark/70 p-5 rounded-2xl border border-white/10">
+                        <label class="block text-slate-300 font-bold text-sm mb-3">⏱️ Tur Süresi</label>
+                        <div class="grid grid-cols-3 gap-2" id="duration-options">
+                            <button type="button" onclick="selectOption('duration', 60, this)" class="opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-navy border border-white/15 hover:border-karahan-gold transition">60 sn</button>
+                            <button type="button" onclick="selectOption('duration', 90, this)" class="opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-gold text-karahan-dark border border-karahan-gold shadow-md">90 sn</button>
+                            <button type="button" onclick="selectOption('duration', 120, this)" class="opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-navy border border-white/15 hover:border-karahan-gold transition">120 sn</button>
+                        </div>
+                    </div>
+
+                    <!-- Pas Hakkı -->
+                    <div class="bg-karahan-dark/70 p-5 rounded-2xl border border-white/10">
+                        <label class="block text-slate-300 font-bold text-sm mb-3">⏭️ Tur Başına Pas</label>
+                        <div class="grid grid-cols-3 gap-2" id="pass-options">
+                            <button type="button" onclick="selectOption('pass', 3, this)" class="opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-gold text-karahan-dark border border-karahan-gold shadow-md">3 Pas</button>
+                            <button type="button" onclick="selectOption('pass', 5, this)" class="opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-navy border border-white/15 hover:border-karahan-gold transition">5 Pas</button>
+                            <button type="button" onclick="selectOption('pass', 999, this)" class="opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-navy border border-white/15 hover:border-karahan-gold transition">Sınırsız</button>
+                        </div>
+                    </div>
+
+                    <!-- Kategori Filtresi -->
+                    <div class="bg-karahan-dark/70 p-5 rounded-2xl border border-white/10">
+                        <label class="block text-slate-300 font-bold text-sm mb-3">📚 Kelime Havuzu</label>
+                        <select id="game-category-select" class="w-full bg-karahan-navy text-white font-bold text-base px-4 py-3 rounded-xl border border-white/20 focus:border-karahan-gold focus:outline-none">
+                            <option value="ALL">Tüm Kategoriler (100 Kelime)</option>
+                            <option value="Yönetim ve Devlet">Yönetim ve Devlet</option>
+                            <option value="Mutfak ve Beslenme">Mutfak ve Beslenme</option>
+                            <option value="Savaş ve Askerlik">Savaş ve Askerlik</option>
+                            <option value="Giyim ve Süs">Giyim ve Süs</option>
+                            <option value="İnanç ve Gelenek">İnanç ve Gelenek</option>
+                            <option value="Edebiyat ve Müzik">Edebiyat ve Müzik</option>
+                            <option value="Ekonomi ve Ticaret">Ekonomi ve Ticaret</option>
+                            <option value="Hayvanlar ve Doğa">Hayvanlar ve Doğa</option>
+                            <option value="Mimari ve Yaşam">Mimari ve Yaşam</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Oyun Kuralları Özeti -->
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-amber-100">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">💡</span>
+                        <span><strong>Nasıl Oynanır?</strong> Anlatıcı, karttaki kelimeyi ve günümüz anlamını <strong>yasaklı kelimeleri söylemeden</strong> anlatır. Doğru <strong>+1</strong>, Tabu <strong>-1</strong> puandır.</span>
+                    </div>
+                </div>
+
+                <!-- Başlat Butonu -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="switchView('home')" class="px-8 py-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg transition">
+                        ← Geri Dön
+                    </button>
+                    <button onclick="startNewGame()" class="px-12 py-4 rounded-2xl bg-gradient-to-r from-karahan-gold to-amber-500 hover:from-amber-400 hover:to-karahan-gold text-karahan-dark font-black text-xl shadow-xl shadow-amber-500/20 transition transform hover:scale-105 active:scale-95">
+                        ⚔️ YARIŞMAYI BAŞLAT
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GÖRÜNÜM: AKTİF TABU OYUN EKRANI -->
+        <section id="view-game-play" class="hidden w-full max-w-6xl mx-auto">
+            <!-- Üst Skor ve Sayaç Panosu -->
+            <div class="grid grid-cols-3 items-center gap-3 sm:gap-6 mb-5">
+                <!-- Takım A Skoru -->
+                <div id="teamA-panel" class="p-3 sm:p-5 rounded-2xl bg-karahan-navy border-2 border-karahan-turquoise transition-all shadow-lg flex flex-col sm:flex-row items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-karahan-turquoise">1. Takım</div>
+                        <div id="teamA-name-display" class="font-display font-extrabold text-base sm:text-2xl text-white truncate max-w-[130px] sm:max-w-[200px]">Karahanlılar</div>
+                    </div>
+                    <div id="teamA-score" class="text-3xl sm:text-5xl font-black text-karahan-turquoise">0</div>
+                </div>
+
+                <!-- Orta Süre Sayacı -->
+                <div class="flex flex-col items-center justify-center">
+                    <div id="timer-box" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-karahan-navy border-4 border-karahan-gold flex flex-col items-center justify-center shadow-2xl transition-all">
+                        <span class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-karahan-gold">SÜRE</span>
+                        <span id="timer-display" class="text-3xl sm:text-5xl font-black text-white leading-none">90</span>
+                    </div>
+                    <button onclick="togglePauseGame()" id="pause-btn" class="mt-2 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
+                        ⏸️ Duraklat
+                    </button>
+                </div>
+
+                <!-- Takım B Skoru -->
+                <div id="teamB-panel" class="p-3 sm:p-5 rounded-2xl bg-karahan-navy/60 border-2 border-white/10 transition-all shadow-lg flex flex-col sm:flex-row items-center justify-between">
+                    <div class="order-2 sm:order-1">
+                        <div id="teamB-score" class="text-3xl sm:text-5xl font-black text-amber-400">0</div>
+                    </div>
+                    <div class="order-1 sm:order-2 text-center sm:text-right">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Takım</div>
+                        <div id="teamB-name-display" class="font-display font-extrabold text-base sm:text-2xl text-white truncate max-w-[130px] sm:max-w-[200px]">Gazneliler</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aktif Sıra Göstergesi -->
+            <div class="text-center mb-4">
+                <span id="active-turn-badge" class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-karahan-turquoise text-karahan-dark font-extrabold text-sm sm:text-base shadow-md">
+                    🎯 Sıra: Karahanlılar Takımında
+                </span>
+            </div>
+
+            <!-- BÜYÜK TABU KARTI -->
+            <div id="active-tabu-card" class="parchment-card rounded-3xl max-w-2xl mx-auto overflow-hidden border-4 border-karahan-gold animate-card-pop">
+                <!-- Kart Üst Başlık: DLT Kelimesi & Günümüz Türkçesi -->
+                <div class="bg-gradient-to-r from-karahan-dark via-karahan-navy to-karahan-dark p-5 sm:p-7 text-center border-b-4 border-karahan-gold relative">
+                    <div class="flex items-center justify-between text-xs font-bold text-karahan-gold/90 mb-2">
+                        <span id="card-category-badge" class="px-3 py-1 rounded-full bg-karahan-gold/15 border border-karahan-gold/30">Yönetim ve Devlet</span>
+                        <button onclick="toggleMeaningVisibility()" id="toggle-meaning-btn" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1">
+                            <span id="eye-icon">👁️</span> <span id="meaning-btn-text">Anlamı Gizle</span>
+                        </button>
+                    </div>
+
+                    <!-- Dîvânu Lugâti't-Türk Kelimesi -->
+                    <h3 id="card-dlt-word" class="font-display text-4xl sm:text-6xl font-black text-karahan-gold tracking-wide drop-shadow">
+                        KAGAN
+                    </h3>
+
+                    <!-- Günümüz Türkçesi Karşılığı -->
+                    <div id="card-modern-meaning-box" class="mt-2 inline-block px-5 py-1.5 rounded-xl bg-karahan-turquoise/20 border border-karahan-turquoise/50">
+                        <span class="text-xs uppercase tracking-wider text-teal-200 font-bold block sm:inline">Günümüz Türkçesi: </span>
+                        <span id="card-modern-meaning" class="text-xl sm:text-2xl font-extrabold text-white">Hükümdar, Hakan, Kağan</span>
+                    </div>
+                </div>
+
+                <!-- Yasaklı Kelimeler Listesi -->
+                <div class="p-5 sm:p-7">
+                    <div class="text-center text-xs font-black uppercase tracking-widest text-karahan-crimson mb-3 flex items-center justify-center gap-2">
+                        <span>🚫 YASAKLI KELİMELER 🚫</span>
+                    </div>
+                    <div id="card-forbidden-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALT KONTROL BUTONLARI (DOĞRU / TABU / PAS) -->
+            <div class="max-w-2xl mx-auto mt-6 grid grid-cols-3 gap-3 sm:gap-5">
+                <!-- TABU (-1) -->
+                <button onclick="handleCardAction('tabu')" class="py-4 sm:py-5 px-3 rounded-2xl bg-gradient-to-b from-red-600 to-karahan-crimson hover:from-red-500 hover:to-red-700 text-white font-black text-lg sm:text-2xl shadow-xl shadow-red-900/40 border-2 border-red-300/40 transition transform active:scale-95 flex flex-col items-center justify-center gap-1">
+                    <span>🚫 TABU</span>
+                    <span class="text-xs font-bold text-red-200">-1 Puan</span>
+                </button>
+
+                <!-- PAS -->
+                <button onclick="handleCardAction('pass')" id="pass-action-btn" class="py-4 sm:py-5 px-3 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-karahan-dark font-black text-lg sm:text-2xl shadow-xl shadow-amber-900/40 border-2 border-amber-200/50 transition transform active:scale-95 flex flex-col items-center justify-center gap-1">
+                    <span>⏭️ PAS</span>
+                    <span id="pass-remaining-text" class="text-xs font-extrabold text-karahan-dark/80">Kalan: 3</span>
+                </button>
+
+                <!-- DOĞRU (+1) -->
+                <button onclick="handleCardAction('correct')" class="py-4 sm:py-5 px-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-700 hover:from-emerald-400 hover:to-teal-600 text-white font-black text-lg sm:text-2xl shadow-xl shadow-emerald-900/40 border-2 border-emerald-200/50 transition transform active:scale-95 flex flex-col items-center justify-center gap-1">
+                    <span>✅ DOĞRU</span>
+                    <span class="text-xs font-bold text-emerald-100">+1 Puan</span>
+                </button>
+            </div>
+
+            <!-- Oyunu Bitir / Sırayı Erken Bitir -->
+            <div class="text-center mt-5">
+                <button onclick="endCurrentTurn()" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-karahan-gold underline transition">
+                    Tur Süresini Şimdi Bitir / Puan Durumuna Geç
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. GÖRÜNÜM: TUR SONU ÖZETİ & TAKIM DEĞİŞİMİ -->
+        <section id="view-turn-summary" class="hidden animate-card-pop max-w-3xl mx-auto w-full">
+            <div class="bg-karahan-navy/95 border-2 border-karahan-gold rounded-3xl p-6 sm:p-10 shadow-2xl text-center">
+                <div class="w-16 h-16 rounded-full bg-karahan-gold/20 border-2 border-karahan-gold text-3xl flex items-center justify-center mx-auto mb-4">
+                    🔔
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-black text-karahan-gold mb-2">Süre Doldu!</h2>
+                <p id="turn-summary-subtitle" class="text-slate-300 text-lg mb-6">Karahanlılar takımı turunu tamamladı.</p>
+
+                <!-- Güncel Skor Tablosu -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-karahan-dark p-5 rounded-2xl border border-karahan-turquoise/50">
+                        <div id="summary-teamA-name" class="text-karahan-turquoise font-bold text-base sm:text-xl mb-1">Karahanlılar</div>
+                        <div id="summary-teamA-score" class="text-4xl sm:text-6xl font-black text-white">0</div>
+                    </div>
+                    <div class="bg-karahan-dark p-5 rounded-2xl border border-amber-500/50">
+                        <div id="summary-teamB-name" class="text-amber-400 font-bold text-base sm:text-xl mb-1">Gazneliler</div>
+                        <div id="summary-teamB-score" class="text-4xl sm:text-6xl font-black text-white">0</div>
+                    </div>
+                </div>
+
+                <!-- Bu Turda Oynanan Kelimeler Özeti -->
+                <div class="bg-karahan-dark/60 rounded-2xl p-4 mb-8 text-left max-h-56 overflow-y-auto border border-white/10">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Bu Turdaki Kelimeler ve Anlamları:</h4>
+                    <div id="turn-history-list" class="space-y-2">
+                        <!-- JS ile dolacak -->
+                    </div>
+                </div>
+
+                <!-- Sonraki Tur veya Oyunu Bitir -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="finishEntireGame()" class="px-6 py-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-base transition">
+                        🏆 Yarışmayı Bitir & Kazananı Gör
+                    </button>
+                    <button onclick="startNextTeamTurn()" id="next-turn-btn" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-karahan-turquoise to-teal-600 hover:from-teal-400 hover:to-karahan-turquoise text-karahan-dark font-black text-lg sm:text-xl shadow-lg transition transform hover:scale-105">
+                        Sıradaki Takıma Geç: Gazneliler →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GÖRÜNÜM: KEŞFET & DİJİTAL BİLGİ KARTLARI (100 KELİME) -->
+        <section id="view-explore" class="hidden animate-card-pop w-full">
+            <!-- Üst Filtre ve Arama Çubuğu -->
+            <div class="bg-karahan-navy/90 border border-karahan-gold/30 rounded-3xl p-5 sm:p-6 mb-6 shadow-xl">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-karahan-gold">Dîvânu Lugâti't-Türk Kültür Hazinesi</h2>
+                        <p class="text-slate-300 text-sm sm:text-base">Kartların üzerine tıklayarak arka yüzündeki günümüz Türkçesi anlamını ve tarihi notu inceleyin.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="openRandomFlashcardModal()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-karahan-gold to-amber-500 hover:from-amber-400 hover:to-karahan-gold text-karahan-dark font-extrabold text-sm sm:text-base shadow-lg flex items-center gap-2 transition transform active:scale-95">
+                            <span>🎲</span> Rastgele Kart Çek (Sınıf Etkinliği)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Arama ve Kategori Hapları -->
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <input type="text" id="explore-search" oninput="filterExploreCards()" placeholder="Kelime veya anlam ara (örn: Kımız, Otağ, Kılıç, Balbal...)" class="w-full bg-karahan-dark text-white pl-11 pr-4 py-3 rounded-xl border border-white/20 focus:border-karahan-turquoise focus:outline-none text-base">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <div class="text-sm font-bold text-karahan-turquoise flex items-center px-3 bg-karahan-dark/60 rounded-xl border border-white/10">
+                        Gösterilen: <span id="explore-count" class="mx-1.5 text-white text-base">100</span> / 100 Kelime
+                    </div>
+                </div>
+
+                <!-- Kategori Butonları -->
+                <div id="category-pills" class="flex flex-wrap gap-2 mt-4">
+                    <!-- JS ile dolacak -->
+                </div>
+            </div>
+
+            <!-- 100 Kart Izgarası -->
+            <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-10">
+                <!-- JS ile 100 adet 3D Flip Kart oluşturulacak -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RASTGELE KART MODAL (SINIF ETKİNLİĞİ İÇİN BÜYÜK GÖRÜNÜM) -->
+    <div id="random-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-xl w-full animate-card-pop">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-karahan-gold font-extrabold text-sm uppercase tracking-wider">🎲 Rastgele Kültür Kartı</span>
+                <button onclick="closeRandomModal()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-red-600 text-white font-bold text-xl flex items-center justify-center transition">✕</button>
+            </div>
+            <div id="random-modal-card-container">
+                <!-- JS ile 3D büyük kart eklenecek -->
+            </div>
+            <div class="mt-4 flex justify-center gap-3">
+                <button onclick="openRandomFlashcardModal()" class="px-6 py-3 rounded-xl bg-karahan-turquoise hover:bg-teal-400 text-karahan-dark font-extrabold text-base shadow-lg transition">
+                    🔄 Yeni Rastgele Kart Çek
+                </button>
+                <button onclick="closeRandomModal()" class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-base transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OYUN SONU KAZANAN MODALI -->
+    <div id="winner-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-karahan-navy to-karahan-dark border-4 border-karahan-gold rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl animate-card-pop">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="font-display text-3xl sm:text-4xl font-black text-karahan-gold mb-2">Yarışma Tamamlandı!</h2>
+            <p id="winner-announcement" class="text-2xl font-extrabold text-white mb-6">Kazanan: Karahanlılar!</p>
+            
+            <div class="bg-black/40 rounded-2xl p-4 mb-6 flex justify-around items-center border border-white/10">
+                <div>
+                    <div id="final-teamA-name" class="text-sm text-karahan-turquoise font-bold">Karahanlılar</div>
+                    <div id="final-teamA-score" class="text-4xl font-black text-white">0</div>
+                </div>
+                <div class="text-2xl font-black text-karahan-gold">VS</div>
+                <div>
+                    <div id="final-teamB-name" class="text-sm text-amber-400 font-bold">Gazneliler</div>
+                    <div id="final-teamB-score" class="text-4xl font-black text-white">0</div>
+                </div>
+            </div>
+
+            <button onclick="closeWinnerModalAndGoHome()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-karahan-gold to-amber-500 text-karahan-dark font-black text-lg shadow-lg hover:scale-105 transition">
+                Ana Menüye Dön
+            </button>
+        </div>
+    </div>
+
+    <!-- DURAKLATILDI OVERLAY -->
+    <div id="pause-overlay" class="fixed inset-0 z-40 hidden bg-karahan-dark/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+        <div class="text-6xl mb-4">⏸️</div>
+        <h2 class="font-display text-4xl font-black text-karahan-gold mb-2">Oyun Duraklatıldı</h2>
+        <p class="text-slate-300 text-lg mb-8">Kart bilgisi gizlendi. Hazır olduğunuzda devam edebilirsiniz.</p>
+        <button onclick="togglePauseGame()" class="px-10 py-4 rounded-2xl bg-karahan-turquoise text-karahan-dark font-black text-xl shadow-xl hover:scale-105 transition">
+            ▶️ Oyuna Devam Et
+        </button>
+    </div>
+
+    <!-- JAVASCRIPT: 100 KELİMELİK VERİ SETİ, SES SENTEZLEYİCİ VE OYUN MOTORU -->
+    <script>
+        /**
+         * DÎVÂNU LUGÂTİ'T-TÜRK'TEN SEÇİLMİŞ 100 OTANTİK TARİHİ VE KÜLTÜREL KELİME
+         * Her kayıt: id, dlt (Sözlükteki hali), tr (Günümüz Türkçesi), category, forbidden (Yasaklı kelimeler), note (Kültürel/Tarihi açıklama)
+         */
+        const DLT_WORDS = [
+            // --- 1. YÖNETİM VE DEVLET (15 Kelime) ---
+            { id: 1, dlt: "KAGAN", tr: "Hükümdar, Hakan, Kağan", category: "Yönetim ve Devlet", forbidden: ["Hükümdar", "Devlet", "Padişah", "Başkan", "Han"], note: "Kaşgarlı Mahmud, Türk hükümdarlarının en yüce unvanı olarak 'Kagan' kelimesini kaydeder." },
+            { id: 2, dlt: "HATUN (KATUN)", tr: "Kraliçe, Hükümdar Eşi", category: "Yönetim ve Devlet", forbidden: ["Kadın", "Kraliçe", "Eş", "Kagan", "Saray"], note: "Efrasiyab (Alp Er Tunga) soyundan gelen hükümdar eşlerine ve yüksek rütbeli hanımlara verilen unvandır." },
+            { id: 3, dlt: "TİGİN", tr: "Prens, Şehzade", category: "Yönetim ve Devlet", forbidden: ["Prens", "Şehzade", "Oğul", "Kagan", "Çocuk"], note: "Hakanın erkek çocuklarına verilen unvandır. Aslında 'köle' anlamındayken zamanla prenslere unvan olmuştur." },
+            { id: 4, dlt: "BEG", tr: "Bey, Yönetici, Soylu", category: "Yönetim ve Devlet", forbidden: ["Bey", "Yönetici", "Ağa", "Lider", "Kabile"], note: "Boy ve oymakların başındaki idarecilere verilen temel yönetim unvanıdır." },
+            { id: 5, dlt: "BUDUN", tr: "Halk, Millet, Ulus", category: "Yönetim ve Devlet", forbidden: ["Halk", "Millet", "Ulus", "İnsanlar", "Toplum"], note: "Devleti oluşturan örgütlü Türk halkını ve topluluğunu ifade eden köklü bir kavramdır." },
+            { id: 6, dlt: "İL / EL", tr: "Devlet, Ülke, Barış", category: "Yönetim ve Devlet", forbidden: ["Devlet", "Ülke", "Vatan", "Şehir", "Barış"], note: "Dîvân'da hem 'devlet ve memleket' hem de 'sulh, barış' anlamlarında kullanılır." },
+            { id: 7, dlt: "TÖRÜ (TÖRE)", tr: "Gelenek, Yasa, Yazısız Hukuk", category: "Yönetim ve Devlet", forbidden: ["Kural", "Yasa", "Kanun", "Gelenek", "Adet"], note: "Kaşgarlı Mahmud 'El kalır, törü kalmaz' (Ülke terk edilir ama töre terk edilmez) atasözüyle önemini vurgular." },
+            { id: 8, dlt: "YARGU", tr: "Yargı, Mahkeme, Dava", category: "Yönetim ve Devlet", forbidden: ["Mahkeme", "Hakim", "Adalet", "Ceza", "Dava"], note: "Hükümdarın veya yargıçların halk arasındaki anlaşmazlıkları çözdüğü yüksek adalet meclisidir." },
+            { id: 9, dlt: "YABGU", tr: "Hükümdar Vekili, Üst Yönetici", category: "Yönetim ve Devlet", forbidden: ["Vekil", "Hakan", "Yönetici", "Unvan", "Yardımcı"], note: "Kağandan bir derece aşağıda olan, devletin batı kanadını yöneten yüksek unvandır." },
+            { id: 10, dlt: "ŞAD", tr: "Üst Düzey Komutan / Prens", category: "Yönetim ve Devlet", forbidden: ["Komutan", "Prens", "Ordu", "Unvan", "Tigin"], note: "Hanedan üyesi olup bir bölgenin veya ordunun başına atanan yüksek rütbeli yöneticidir." },
+            { id: 11, dlt: "TARKAN", tr: "Ayrıcalıklı Soylu, Bey", category: "Yönetim ve Devlet", forbidden: ["Bey", "Soylu", "Vergi", "Unvan", "Komutan"], note: "İslamiyet öncesi ve Karahanlı döneminde vergiden muaf tutulan yüksek rütbeli beylere verilen unvandır." },
+            { id: 12, dlt: "İNAL", tr: "Annesi Hatun Babası Halktan Prens", category: "Yönetim ve Devlet", forbidden: ["Prens", "Anne", "Baba", "Soy", "Unvan"], note: "Annesi hanedan soyundan (Hatun), babası ise halktan veya bey soyundan olan genç yöneticilere denir." },
+            { id: 13, dlt: "YALAVAÇ", tr: "Elçi, Peygamber", category: "Yönetim ve Devlet", forbidden: ["Elçi", "Haberci", "Peygamber", "Diplomasi", "Mektup"], note: "Hükümdarlar arasında barış veya mesaj götüren diplomatik elçilere verilen isimdir." },
+            { id: 14, dlt: "TAMGA", tr: "Damga, Mühür, Boy İşareti", category: "Yönetim ve Devlet", forbidden: ["Mühür", "Damga", "İmza", "İşaret", "Sembol"], note: "Hükümdarların fermanlarına bastığı mühür ve her Türk boyunun hayvanlarına vurduğu özel işarettir." },
+            { id: 15, dlt: "KURULTAY", tr: "Devlet Meclisi, Büyük Toplantı", category: "Yönetim ve Devlet", forbidden: ["Meclis", "Toplantı", "Karar", "Toy", "Hakan"], note: "Devlet işlerinin görüşüldüğü, hükümdar seçiminin yapıldığı büyük danışma meclisidir." },
+
+            // --- 2. MUTFAK VE BESLENME (15 Kelime) ---
+            { id: 16, dlt: "TUTMAÇ", tr: "Bir Tür Hamur / Erişte Yemeği", category: "Mutfak ve Beslenme", forbidden: ["Hamur", "Erişte", "Mantı", "Makarna", "Yemek"], note: "Kaşgarlı Mahmud bu yemeğin Zülkarneyn (Büyük İskender) zamanında Türkler tarafından bulunduğunu yazar." },
+            { id: 17, dlt: "KIMIZ", tr: "Kısrak Sütünden Yapılan İçecek", category: "Mutfak ve Beslenme", forbidden: ["At", "Kısrak", "Süt", "İçecek", "Mayalı"], note: "Tulumlarda mayalanarak hazırlanan, Türklerin en meşhur geleneksel içeceğidir." },
+            { id: 18, dlt: "KAVUT", tr: "Kavrulmuş Un Helvası / Azık", category: "Mutfak ve Beslenme", forbidden: ["Un", "Helva", "Buğday", "Kavurmak", "Tatlı"], note: "Darı veya buğdayın kavrulup öğütülmesiyle yapılan, yolculukta kolay taşınan besleyici bir yiyecektir." },
+            { id: 19, dlt: "UMAÇ", tr: "Ovmaç Çorbası / Hamur Aşı", category: "Mutfak ve Beslenme", forbidden: ["Çorba", "Hamur", "Un", "Su", "Ovmak"], note: "Unun su ile ovularak küçük taneler haline getirilip pişirilmesiyle yapılan geleneksel çorbadır." },
+            { id: 20, dlt: "KURUT", tr: "Kurutulmuş Yoğurt / Çökelek", category: "Mutfak ve Beslenme", forbidden: ["Yoğurt", "Kuru", "Süt", "Peynir", "Kış"], note: "Süzme yoğurdun güneşte kurutularak kışa saklanan halidir; suyla ezilince ayran olur." },
+            { id: 21, dlt: "TARHANA (TARKANA)", tr: "Kışlık Kurutulmuş Çorba Harcı", category: "Mutfak ve Beslenme", forbidden: ["Çorba", "Yoğurt", "Un", "Kış", "Domates"], note: "Yoğurt ve buğday kırmasının mayalanıp kurutulmasıyla elde edilen bin yıllık Türk çorbasıdır." },
+            { id: 22, dlt: "BASTIRMA (PASTIRMA)", tr: "Kurutulmuş ve Baharatlanmış Et", category: "Mutfak ve Beslenme", forbidden: ["Et", "Kayseri", "Çemen", "Kurutmak", "Tuz"], note: "Etin tuzlanıp ağırlık altında bastırılarak kurutulmasıyla yapılan dayanıklı seyahat yiyeceğidir." },
+            { id: 23, dlt: "BEKMES (PEKMEZ)", tr: "Üzüm Şırasından Kaynatılan Tatlı", category: "Mutfak ve Beslenme", forbidden: ["Üzüm", "Tatlı", "Tahin", "Kaynatmak", "Şıra"], note: "Oğuzların üzüm suyunu kaynatarak koyulaştırdıkları şifalı tatlıya verdikleri addır." },
+            { id: 24, dlt: "BÜGREK (BÖREK)", tr: "İçi Harçlı Hamur İşi", category: "Mutfak ve Beslenme", forbidden: ["Hamur", "Yufka", "Peynir", "Kıyma", "Fırın"], note: "İçine et veya peynir konularak sacda ya da fırında pişirilen geleneksel hamur işidir." },
+            { id: 25, dlt: "KATMA YUVGA (KATMER)", tr: "Kat Kat Yağlı Açma Ekmek", category: "Mutfak ve Beslenme", forbidden: ["Yufka", "Yağ", "Hamur", "Ekmek", "Kat"], note: "İnce açılan hamurların arasına yağ sürülüp katlanarak sacda pişirilen hamur işidir." },
+            { id: 26, dlt: "ÇÖREK", tr: "Yuvarlak Küçük Ekmek / Poğaça", category: "Mutfak ve Beslenme", forbidden: ["Ekmek", "Fırın", "Hamur", "Yuvarlak", "Simit"], note: "Közde veya tandırda pişirilen mayalı ya da mayasız yuvarlak ekmek türüdür." },
+            { id: 27, dlt: "AYRAN", tr: "Yoğurda Su Katılarak Yapılan İçecek", category: "Mutfak ve Beslenme", forbidden: ["Yoğurt", "Su", "İçecek", "Beyaz", "Tuz"], note: "Kaşgarlı Mahmud'un sözlüğünde bugünkü adıyla ve tarifiyle geçen en eski Türk içeceklerindendir." },
+            { id: 28, dlt: "BUHSI (BOZA)", tr: "Darıdan Yapılan Koyu İçecek", category: "Mutfak ve Beslenme", forbidden: ["Darı", "Kış", "İçecek", "Tarçın", "Leblebi"], note: "Buğday veya darının mayalandırılmasıyla elde edilen besleyici kış içeceğidir." },
+            { id: 29, dlt: "YOGURT (YOĞURT)", tr: "Mayalanmış Süt Ürünü", category: "Mutfak ve Beslenme", forbidden: ["Süt", "Ayran", "Maya", "Beyaz", "Kaşık"], note: "Türklerin dünyaya armağan ettiği en önemli besin olup DLT'de 'yoğurt' şeklinde geçer." },
+            { id: 30, dlt: "AZUK (AZIK)", tr: "Yolculuk Yiyeceği, Nevale", category: "Mutfak ve Beslenme", forbidden: ["Yolculuk", "Yemek", "Erzak", "Çanta", "Gıda"], note: "Uzun seferlere ve kervan yolculuklarına çıkarken yanına alınan dayanıklı yiyeceklerdir." },
+
+            // --- 3. SAVAŞ VE ASKERLİK (14 Kelime) ---
+            { id: 31, dlt: "SÜ", tr: "Ordu, Asker Topluluğu", category: "Savaş ve Askerlik", forbidden: ["Ordu", "Asker", "Savaş", "Birlik", "Komutan"], note: "Eski Türkçede ordu demektir; 'Subaşı' (ordu komutanı) unvanı bu kelimeden türemiştir." },
+            { id: 32, dlt: "SUBAŞI", tr: "Ordu Komutanı", category: "Savaş ve Askerlik", forbidden: ["Komutan", "Ordu", "Asker", "Başkan", "Savaş"], note: "'Sü' (ordu) ve 'başı' kelimelerinden oluşur; savaşta ordunun başındaki komutandır." },
+            { id: 33, dlt: "ÇERİG", tr: "Asker, Savaşçı Birlik", category: "Savaş ve Askerlik", forbidden: ["Asker", "Yeniçeri", "Ordu", "Savaş", "Silah"], note: "Savaş düzenindeki asker anlamına gelir. Osmanlı'daki 'Yeniçeri' adı buradan gelir." },
+            { id: 34, dlt: "YAGI", tr: "Düşman, Hasım", category: "Savaş ve Askerlik", forbidden: ["Düşman", "Savaş", "Rakip", "Kötü", "Saldırı"], note: "Dîvân'da düşman anlamında geçer. 'Yagı yakılsa, yağ tamar' atasözünde kullanılır." },
+            { id: 35, dlt: "ALP", tr: "Yiğit, Kahraman, Cesur Savaşçı", category: "Savaş ve Askerlik", forbidden: ["Kahraman", "Yiğit", "Cesur", "Savaşçı", "Er"], note: "Tek başına düşman saflarını yaran cesur savaşçılara verilen onur unvanıdır (Alp Er Tunga)." },
+            { id: 36, dlt: "YARIK", tr: "Savaş Zırhı, Kalkan Giysi", category: "Savaş ve Askerlik", forbidden: ["Zırh", "Demir", "Koruma", "Elbise", "Savaş"], note: "Savaşçıların ok ve kılıç darbelerinden korunmak için giydikleri demir veya kalın deri zırhtır." },
+            { id: 37, dlt: "TOLGA (TULGA)", tr: "Miğfer, Demir Savaş Başlığı", category: "Savaş ve Askerlik", forbidden: ["Miğfer", "Başlık", "Kask", "Demir", "Baş"], note: "Askerlerin başlarını korumak için giydikleri demir veya çelik savaş başlığıdır." },
+            { id: 38, dlt: "KALKAN", tr: "Saldırıları Önleyen Savunma Aracı", category: "Savaş ve Askerlik", forbidden: ["Kılıç", "Koruma", "Savunma", "Yuvarlak", "Siper"], note: "İncir ağacından veya deriden yapılan, kılıç ve ok darbelerini karşılayan savunma silahıdır." },
+            { id: 39, dlt: "SÜNGÜ (SÜNÜ)", tr: "Mızrak, Kargı", category: "Savaş ve Askerlik", forbidden: ["Mızrak", "Kargı", "Ok", "Uç", "Silah"], note: "Ucuna sivri demir geçirilmiş uzun sırık şeklindeki yakın ve orta mesafe savaş silahıdır." },
+            { id: 40, dlt: "SADAK (KUBUR)", tr: "Ok Kılıfı, Okların Konulduğu Kap", category: "Savaş ve Askerlik", forbidden: ["Ok", "Yay", "Kılıf", "Çanta", "Bel"], note: "Savaşçıların bellerine astıkları ve içine oklarını yerleştirdikleri deri veya ağaç kılıftır." },
+            { id: 41, dlt: "KILIÇ (KILINÇ)", tr: "Keskin Demir Savaş Silahı", category: "Savaş ve Askerlik", forbidden: ["Silah", "Keskin", "Kalkan", "Bıçak", "Demir"], note: "Türk demirciliğinin en seçkin ürünü olup DLT'de eğri ve düz çeşitleriyle anlatılır." },
+            { id: 42, dlt: "YAY (YA)", tr: "Ok Atmaya Yarayan Esnek Silah", category: "Savaş ve Askerlik", forbidden: ["Ok", "Atmak", "Kiriş", "Germek", "Silah"], note: "Boynuz ve sinirden yapılan, Türk süvarilerinin at üzerinde ustalıkla kullandığı silahtır." },
+            { id: 43, dlt: "KARAKUL", tr: "Keşif Kolu, Öncü Asker, Gözcü", category: "Savaş ve Askerlik", forbidden: ["Gözcü", "Keşif", "Öncü", "Nöbetçi", "Haber"], note: "Ordunun önünde giderek düşmanın durumunu gözetleyen öncü keşif birliğidir." },
+            { id: 44, dlt: "TUĞ", tr: "Hakimiyet Sembolü Sancak", category: "Savaş ve Askerlik", forbidden: ["Bayrak", "Sancak", "At Kuyruğu", "Davul", "Sembol"], note: "Ucuna yak öküzü veya at kuyruğu bağlanan, hükümdarlık ve komutanlık alameti olan sancaktır." },
+
+            // --- 4. GİYİM VE SÜS (10 Kelime) ---
+            { id: 45, dlt: "BÖRK", tr: "Başlık, Kalpak, Şapka", category: "Giyim ve Süs", forbidden: ["Şapka", "Başlık", "Kalpak", "Kürk", "Kafa"], note: "Kaşgarlı Mahmud 'Tatsız Türk bolmas, başsız börk bolmas' atasözüyle börkün önemini anlatır." },
+            { id: 46, dlt: "TON", tr: "Elbise, Giysi, Kaftan", category: "Giyim ve Süs", forbidden: ["Elbise", "Giysi", "Kıyafet", "Kaftan", "İç Çamaşırı"], note: "Eski Türkçede genel olarak 'elbise, dış giysi' demektir; günümüzde anlam daralmasına uğramıştır." },
+            { id: 47, dlt: "ETÜK", tr: "Çizme, Ayakkabı", category: "Giyim ve Süs", forbidden: ["Çizme", "Ayakkabı", "Bot", "Ayak", "Deri"], note: "At binmeye uygun, deriden yapılan uzun konçlu Türk çizmesine verilen addır." },
+            { id: 48, dlt: "ÇARUK (ÇARIK)", tr: "Ham Deriden Yapılan Ayakkabı", category: "Giyim ve Süs", forbidden: ["Ayakkabı", "Deri", "İp", "Ayak", "Köylü"], note: "İşlenmemiş sığır derisinden kesilip kenarlarından iple büzülerek ayağa giyilen ayakkabıdır." },
+            { id: 49, dlt: "KUR (KUŞAK)", tr: "Bele Sarılan Kuşak / Kemer", category: "Giyim ve Süs", forbidden: ["Kemer", "Bel", "Sarmak", "Kumaş", "Kılıç"], note: "Kaftanın üzerine bele dolanan, silah ve kese asmaya yarayan kumaş veya deri kuşaktır." },
+            { id: 50, dlt: "KÜPE", tr: "Kulağa Takılan Süs Eşyası", category: "Giyim ve Süs", forbidden: ["Kulak", "Altın", "Takı", "Süs", "Kadın"], note: "Altın veya gümüşten yapılan, hem kadınların hem de bazı Türk beylerinin taktığı süstür." },
+            { id: 51, dlt: "BİLEZÜK (BİLEZİK)", tr: "Bileğe Takılan Halka Takı", category: "Giyim ve Süs", forbidden: ["Bilek", "Altın", "Kol", "Takı", "Halka"], note: "Altın, gümüş veya yeşim taşından yapılan değerli kol takısıdır." },
+            { id: 52, dlt: "YÜZÜK", tr: "Parmağa Takılan Halka / Mühür", category: "Giyim ve Süs", forbidden: ["Parmak", "Alyans", "Altın", "Takı", "El"], note: "Hem süs eşyası hem de üzerine kazınan mühürle belge onaylama aracı olarak kullanılmıştır." },
+            { id: 53, dlt: "İÇÜK (KÜRK)", tr: "Hayvan Postundan Yapılan Giysi", category: "Giyim ve Süs", forbidden: ["Post", "Samur", "Sincap", "Kış", "Soğuk"], note: "Sincap, samur veya tilki postundan yapılan ve kışın soğuktan koruyan değerli giysidir." },
+            { id: 54, dlt: "TORKU", tr: "İpek Kumaş", category: "Giyim ve Süs", forbidden: ["İpek", "Kumaş", "Böcek", "Yumuşak", "Çin"], note: "İpek Yolu ticaretinin en değerli ürünü olan saf ipekli kumaşlara verilen Türkçe addır." },
+
+            // --- 5. İNANÇ VE GELENEK (10 Kelime) ---
+            { id: 55, dlt: "TENGRİ", tr: "Tanrı, Allah, Gökyüzü", category: "İnanç ve Gelenek", forbidden: ["Tanrı", "Allah", "Gök", "İlah", "Din"], note: "Türklerin tek yaratıcıyı ve yüce göğü ifade etmek için kullandıkları en temel inanç kelimesidir." },
+            { id: 56, dlt: "KAM", tr: "Şaman, Din Adamı, Hekim", category: "İnanç ve Gelenek", forbidden: ["Şaman", "Büyücü", "Din Adamı", "Hekim", "Ayin"], note: "İslamiyet öncesi Türk toplumunda dini törenleri yöneten ve hastalara şifa arayan bilge kişidir." },
+            { id: 57, dlt: "BALBAL", tr: "Mezar Taşı Heykeli", category: "İnanç ve Gelenek", forbidden: ["Mezar", "Taş", "Heykel", "Ölü", "Kahraman"], note: "Kahramanların mezarları başına dikilen, hayattayken öldürdüğü düşmanları simgeleyen taş heykellerdir." },
+            { id: 58, dlt: "YOG (YUĞ)", tr: "Cenaze Töreni, Yas Yemeği", category: "İnanç ve Gelenek", forbidden: ["Cenaze", "Ölüm", "Yas", "Tören", "Ağlamak"], note: "Ölen kişinin ardından düzenlenen matem töreni ve dağıtılan hayır yemeğidir." },
+            { id: 59, dlt: "TOY", tr: "Şölen, Büyük Ziyafet, Düğün", category: "İnanç ve Gelenek", forbidden: ["Düğün", "Ziyafet", "Yemek", "Eğlence", "Şölen"], note: "Hakanın halka verdiği büyük yemekli şölen veya evlilik düğünü anlamına gelir." },
+            { id: 60, dlt: "UMay", tr: "Çocukları ve Anneleri Koruyan İyilik Ruhu", category: "İnanç ve Gelenek", forbidden: ["Anne", "Çocuk", "Bebek", "Melek", "Koruyucu"], note: "Kaşgarlı Mahmud, kadınların doğumda kolaylık ve bereket için Umay'a sığındıklarını kaydeder." },
+            { id: 61, dlt: "KUT", tr: "İlahi Bereket, Talih, Hükümdarlık Gücü", category: "İnanç ve Gelenek", forbidden: ["Talih", "Şans", "Bereket", "Mutluluk", "Tanrı"], note: "Tanrı tarafından hükümdara verilen yönetme yetkisi ve insana bahşedilen uğur, mutluluktur." },
+            { id: 62, dlt: "UÇMAK", tr: "Cennet", category: "İnanç ve Gelenek", forbidden: ["Cennet", "Cehennem", "Kuş", "Gökyüzü", "Ödül"], note: "Eski Türkçede iyilerin ölümden sonra gideceği cennet yurduna 'Uçmak' denir." },
+            { id: 63, dlt: "TAMU", tr: "Cehennem", category: "İnanç ve Gelenek", forbidden: ["Cehennem", "Cennet", "Ateş", "Günah", "Ceza"], note: "Kötülük yapanların cezalandırılacağı yer olan cehennemin Türkçe karşılığıdır." },
+            { id: 64, dlt: "YADA TAŞI", tr: "Yağmur ve Kar Yağdırdığına İnanılan Taş", category: "İnanç ve Gelenek", forbidden: ["Yağmur", "Taş", "Büyü", "Hava", "Kar"], note: "Kaşgarlı Mahmud, Türklerin bu taşla yağmur ve rüzgar yağdırdıklarına bizzat şahit olduğunu yazar." },
+
+            // --- 6. EDEBİYAT VE MÜZİK (9 Kelime) ---
+            { id: 65, dlt: "SAV", tr: "Atasözü, Özlü Söz, Haber", category: "Edebiyat ve Müzik", forbidden: ["Atasözü", "Söz", "Deyim", "Öğüt", "Haber"], note: "Dîvânu Lugâti't-Türk'te yüzlerce örneği korunan bilgece atasözleridir." },
+            { id: 66, dlt: "SAGU", tr: "Ağıt, Ölüm Şiiri", category: "Edebiyat ve Müzik", forbidden: ["Ağıt", "Ölüm", "Şiir", "Yas", "Alp Er Tunga"], note: "Yuğ törenlerinde ölen kahramanların erdemlerini anlatmak için kopuz eşliğinde okunan şiirlerdir." },
+            { id: 67, dlt: "KOŞUG", tr: "Şiir, Koşma, Kaside", category: "Edebiyat ve Müzik", forbidden: ["Şiir", "Koşma", "Şarkı", "Dörtlük", "Edebiyat"], note: "Kahramanlık, doğa ve aşk konularında söylenen hece ölçülü eski Türk şiirleridir." },
+            { id: 68, dlt: "KOPUZ", tr: "Geleneksel Telli Türk Çalgısı", category: "Edebiyat ve Müzik", forbidden: ["Saz", "Bağlama", "Müzik", "Çalgı", "Tel"], note: "Ozanların destan, sagu ve koşug okurken çaldıkları ata sazıdır." },
+            { id: 69, dlt: "IR / YIR", tr: "Şarkı, Türkü, Ezgi", category: "Edebiyat ve Müzik", forbidden: ["Şarkı", "Türkü", "Müzik", "Ses", "Melodi"], note: "Beste ile söylenen türkü ve ezgilere verilen isimdir." },
+            { id: 70, dlt: "BİTİG", tr: "Kitap, Mektup, Yazı", category: "Edebiyat ve Müzik", forbidden: ["Kitap", "Yazı", "Mektup", "Defter", "Kalem"], note: "Yazılı belge, kitap ve ferman anlamlarına gelir. 'Bitigçi' ise katip demektir." },
+            { id: 71, dlt: "KÜG", tr: "Makam, Melodi, Ezgi", category: "Edebiyat ve Müzik", forbidden: ["Melodi", "Makam", "Müzik", "Nota", "Ses"], note: "Şiirlerin ve türkülerin bestelendiği müzik makamlarına verilen addır." },
+            { id: 72, dlt: "ÇENK (ÇENG)", tr: "Arp Benzeri Telli Çalgı", category: "Edebiyat ve Müzik", forbidden: ["Arp", "Müzik", "Çalgı", "Tel", "Saray"], note: "Saray eğlencelerinde ve şölenlerde çalınan çok telli eski bir çalgıdır." },
+            { id: 73, dlt: "KÖBRÜG (KÖS)", tr: "Büyük Savaş Davulu", category: "Edebiyat ve Müzik", forbidden: ["Davul", "Savaş", "Ses", "Vurmak", "Mehter"], note: "Savaş meydanlarında askerlere cesaret vermek ve haberleşmek için çalınan büyük davuldur." },
+
+            // --- 7. EKONOMİ VE TİCARET (9 Kelime) ---
+            { id: 74, dlt: "ARKIŞ", tr: "Kervan, Yolcu Kafilesi", category: "Ekonomi ve Ticaret", forbidden: ["Kervan", "Deve", "Ticaret", "Yolcu", "İpek Yolu"], note: "Uzak ülkelere mal taşıyan tüccar kafilesi ve kervan anlamına gelir." },
+            { id: 75, dlt: "YARMAK", tr: "Madeni Para, Sikke, Akçe", category: "Ekonomi ve Ticaret", forbidden: ["Para", "Akçe", "Sikke", "Altın", "Gümüş"], note: "Karahanlı döneminde alışverişte kullanılan gümüş veya bakır madeni paradır." },
+            { id: 76, dlt: "BAZAR (PAZAR)", tr: "Alışveriş Yeri, Çarşı", category: "Ekonomi ve Ticaret", forbidden: ["Çarşı", "Market", "Alışveriş", "Satmak", "Tezgah"], note: "Şehirlerde kurulan ve tüccarların mallarını sergilediği ticaret meydanıdır." },
+            { id: 77, dlt: "SATIGÇI", tr: "Tüccar, Satıcı, Esnaf", category: "Ekonomi ve Ticaret", forbidden: ["Tüccar", "Esnaf", "Satıcı", "Alışveriş", "Para"], note: "Ticaret yapan, mal alıp satan kişilere verilen isimdir." },
+            { id: 78, dlt: "TEMÜR (DEMİR)", tr: "En Önemli Savaş ve Alet Madeni", category: "Ekonomi ve Ticaret", forbidden: ["Demir", "Maden", "Kılıç", "Çelik", "Sert"], note: "Türkler tarafından kutsal sayılan, kılıç ve tarım aleti yapımında kullanılan temel madendir." },
+            { id: 79, dlt: "KÜMÜŞ (GÜMÜŞ)", tr: "Değerli Beyaz Maden", category: "Ekonomi ve Ticaret", forbidden: ["Gümüş", "Altın", "Maden", "Para", "Beyaz"], note: "Para basımında ve süs eşyası yapımında kullanılan kıymetli madendir." },
+            { id: 80, dlt: "ALTUN", tr: "En Değerli Sarı Maden, Altın", category: "Ekonomi ve Ticaret", forbidden: ["Altın", "Sarı", "Para", "Maden", "Mücevher"], note: "Hükümdarlık hazinesinin temelini oluşturan ve DLT'de sıkça geçen değerli madendir." },
+            { id: 81, dlt: "KAŞ (YEŞİM TAŞI)", tr: "Şimşekten Koruduğuna İnanılan Değerli Taş", category: "Ekonomi ve Ticaret", forbidden: ["Yeşim", "Taş", "Yeşil", "Yüzük", "Yıldırım"], note: "Kaşgarlı Mahmud, bu taşı yüzüğünde taşıyan kişiye yıldırım çarpmayacağına inanıldığını yazar." },
+            { id: 82, dlt: "ÖDÜNÇ", tr: "Borç, Emanet Verilen Şey", category: "Ekonomi ve Ticaret", forbidden: ["Borç", "Para", "Emanet", "Geri", "Almak"], note: "Geri ödenmek üzere verilen mal veya parayı ifade eden köklü bir ticaret terimidir." },
+
+            // --- 8. HAYVANLAR VE DOĞA (10 Kelime) ---
+            { id: 83, dlt: "BÖRİ", tr: "Kurt, Bozkurt", category: "Hayvanlar ve Doğa", forbidden: ["Kurt", "Bozkurt", "Köpek", "Vahşi", "Sürü"], note: "Türk mitolojisinin ve destanlarının başkahramanı olan kurdun eski Türkçedeki adıdır." },
+            { id: 84, dlt: "BÜRKÜT", tr: "Kaya Kartalı", category: "Hayvanlar ve Doğa", forbidden: ["Kartal", "Kuş", "Av", "Yırtıcı", "Kanat"], note: "Bozkırda avcılıkta eğitilerek kullanılan büyük ve yırtıcı kartal türüdür." },
+            { id: 85, dlt: "TOĞAN", tr: "Doğan Kuşu (Avcı Kuş)", category: "Hayvanlar ve Doğa", forbidden: ["Doğan", "Şahin", "Kuş", "Av", "Uçmak"], note: "Beylerin ve sultanların av törenlerinde kollarında taşıdıkları yırtıcı av kuşudur." },
+            { id: 86, dlt: "BARS", tr: "Pars, Leopar (12 Hayvanlı Takvim Yılı)", category: "Hayvanlar ve Doğa", forbidden: ["Pars", "Kaplan", "Leopar", "Takvim", "Vahşi"], note: "12 Hayvanlı Türk Takvimi'nin üçüncü yılına adını veren çevik ve yırtıcı hayvandır." },
+            { id: 87, dlt: "KEYİK (GEYİK)", tr: "Av Hayvanı, Geyik / Ceylan", category: "Hayvanlar ve Doğa", forbidden: ["Geyik", "Ceylan", "Boynuz", "Orman", "Av"], note: "Eski Türkçede genel olarak etinden ve derisinden faydalanılan yabani av hayvanlarına denir." },
+            { id: 88, dlt: "KISRAK", tr: "Dişi At", category: "Hayvanlar ve Doğa", forbidden: ["At", "Dişi", "Tay", "Kımız", "Binmek"], note: "Sütünden kımız yapılan ve soy devamlılığı için çok değer verilen dişi attır." },
+            { id: 89, dlt: "BUĞRA", tr: "Erkek Deve", category: "Hayvanlar ve Doğa", forbidden: ["Deve", "Erkek", "Kervan", "Çöl", "Hörgüç"], note: "Gücü ve dayanıklılığı sebebiyle Karahanlı hükümdarlarının unvanı (Buğra Han) olmuştur." },
+            { id: 90, dlt: "KUNDUS (KUNDUZ)", tr: "Kürkü Değerli Su Hayvanı", category: "Hayvanlar ve Doğa", forbidden: ["Kürk", "Su", "Diş", "Nehir", "Hayvan"], note: "Nehir kıyılarında yaşayan ve postu çok kıymetli olan hayvan türüdür." },
+            { id: 91, dlt: "YAYLAK", tr: "Yazın Çıkılan Serin Yayla", category: "Hayvanlar ve Doğa", forbidden: ["Yayla", "Yaz", "Dağ", "Serin", "Göç"], note: "Konargöçer Türklerin yaz sıcaklarında sürüleriyle birlikte çıktıkları yüksek otlaklardır." },
+            { id: 92, dlt: "KIŞLAK", tr: "Kışın Konaklanan Kuytu Yer", category: "Hayvanlar ve Doğa", forbidden: ["Kış", "Soğuk", "Yerleşim", "Ev", "Kar"], note: "Kış mevsimini geçirmek için inilen korunaklı vadi ve yerleşim alanlarıdır." },
+
+            // --- 9. MİMARİ VE YAŞAM (8 Kelime) ---
+            { id: 93, dlt: "OTAĞ", tr: "Büyük Hakan Çadırı", category: "Mimari ve Yaşam", forbidden: ["Çadır", "Hakan", "Saray", "Keçe", "Ev"], note: "Hükümdarların konakladığı, içi halı ve ipeklerle süslü görkemli büyük çadırdır." },
+            { id: 94, dlt: "KEREKÜ", tr: "Keçe Çadır, Yurt", category: "Mimari ve Yaşam", forbidden: ["Çadır", "Keçe", "Ev", "Kubbe", "Göçebe"], note: "Ağaç iskelet üzerine kalın keçe örtülerek kurulan taşınabilir Türk evidir." },
+            { id: 95, dlt: "KIDIZ (KEÇE)", tr: "Yünün Tepilmesiyle Yapılan Kalın Örtü", category: "Mimari ve Yaşam", forbidden: ["Keçe", "Yün", "Halı", "Çadır", "Kilim"], note: "Koyun yününün ıslatılıp sıkıştırılmasıyla yapılan, çadır örtüsü ve yaygı olarak kullanılan dokumadır." },
+            { id: 96, dlt: "KEND", tr: "Şehir, Kasaba", category: "Mimari ve Yaşam", forbidden: ["Şehir", "Kasaba", "Köy", "Taşkent", "Semerkant"], note: "Yerleşik Türk şehirlerinin adlarının sonunda (Taşkent, Semerkant, Yarkent) yer alan şehir kelimesidir." },
+            { id: 97, dlt: "BALIK", tr: "Kale, Surla Çevrili Şehir", category: "Mimari ve Yaşam", forbidden: ["Kale", "Şehir", "Sur", "Beşbalık", "Deniz"], note: "İslamiyet öncesi ve Karahanlı döneminde surlarla çevrili büyük şehirlere (örn: Beşbalık) verilen addır." },
+            { id: 98, dlt: "KÖPRÜG (KÖPRÜ)", tr: "Akarsu Üzerine Kurulan Geçit", category: "Mimari ve Yaşam", forbidden: ["Köprü", "Nehir", "Su", "Geçit", "Yol"], note: "Kervanların ve orduların nehirleri aşması için ağaç veya taştan yapılan mimari yapıdır." },
+            { id: 99, dlt: "SUVAT", tr: "Hayvanların Su İçtiği Yer, Sulak", category: "Mimari ve Yaşam", forbidden: ["Su", "Hayvan", "Çeşme", "Nehir", "İçmek"], note: "Sürülerin ve atların su içmesi için düzenlenen nehir kıyısı veya yalak yeridir." },
+            { id: 100, dlt: "BEŞİK", tr: "Bebeklerin Uyutulduğu Sallanan Yatak", category: "Mimari ve Yaşam", forbidden: ["Bebek", "Çocuk", "Uyku", "Ninni", "Sallamak"], note: "Kaşgarlı Mahmud'un sözlüğünde bugünkü haliyle yer alan ve Türk aile yaşamını yansıtan kelimedir." }
+        ];
+
+        // --- UYGULAMA DURUMU (STATE) ---
+        let state = {
+            soundEnabled: true,
+            currentView: 'home',
+            // Oyun Ayarları
+            teamAName: 'Karahanlılar',
+            teamBName: 'Gazneliler',
+            turnDuration: 90,
+            maxPasses: 3,
+            selectedCategory: 'ALL',
+            // Aktif Oyun Durumu
+            teamAScore: 0,
+            teamBScore: 0,
+            currentTeam: 'A', // 'A' veya 'B'
+            timeLeft: 90,
+            passesLeft: 3,
+            isPaused: false,
+            timerInterval: null,
+            deck: [],
+            currentCardIndex: 0,
+            meaningVisible: true,
+            turnHistory: [],
+            // Keşfet Modu
+            exploreCategory: 'ALL'
+        };
+
+        // --- WEB AUDIO API SES SENTEZLEYİCİ (HARİCİ SES DOSYASI GEREKTİRMEZ) ---
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type, duration, gainVal = 0.25, delay = 0) {
+                if (!state.soundEnabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+            correct() {
+                // Neşeli çift zil sesi
+                this.playTone(587.33, 'sine', 0.18, 0.3, 0);     // D5
+                this.playTone(880, 'sine', 0.35, 0.3, 0.12);      // A5
+            },
+            tabu() {
+                // Kalın uyarı biplemesi
+                this.playTone(150, 'sawtooth', 0.25, 0.3, 0);
+                this.playTone(110, 'sawtooth', 0.35, 0.3, 0.15);
+            },
+            pass() {
+                // Yumuşak geçiş sesi
+                this.playTone(440, 'triangle', 0.15, 0.2, 0);
+                this.playTone(349.23, 'triangle', 0.2, 0.2, 0.1);
+            },
+            tick() {
+                // Son 10 saniye tik sesi
+                this.playTone(900, 'sine', 0.06, 0.15, 0);
+            },
+            gong() {
+                // Süre bitiş gongu
+                this.playTone(220, 'triangle', 0.9, 0.4, 0);
+                this.playTone(330, 'sine', 0.8, 0.25, 0.05);
+            }
+        };
+
+        // --- TEMEL NAVİGASYON & AKILLI TAHTA ARAÇLARI ---
+        function switchView(viewName) {
+            // Eğer aktif oyundan çıkılıyorsa sayacı durdur
+            if (state.currentView === 'game-play' && viewName !== 'game-play') {
+                clearInterval(state.timerInterval);
+            }
+
+            state.currentView = viewName;
+            const views = ['home', 'game-setup', 'game-play', 'turn-summary', 'explore'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            // Üst menü aktif buton vurgusu
+            const navBtns = {
+                'home': document.getElementById('nav-home'),
+                'game-setup': document.getElementById('nav-game'),
+                'game-play': document.getElementById('nav-game'),
+                'turn-summary': document.getElementById('nav-game'),
+                'explore': document.getElementById('nav-explore')
+            };
+
+            Object.values(navBtns).forEach(btn => {
+                btn.className = "px-3 py-2 md:px-4 md:py-2.5 rounded-xl font-bold text-sm md:text-base transition-all bg-karahan-slate/50 hover:bg-karahan-turquoise text-white border border-white/10 flex items-center gap-2";
+            });
+            if (navBtns[viewName]) {
+                navBtns[viewName].className = "px-3 py-2 md:px-4 md:py-2.5 rounded-xl font-bold text-sm md:text-base transition-all bg-karahan-gold text-karahan-dark shadow-md flex items-center gap-2";
+            }
+
+            if (viewName === 'explore') {
+                initExploreView();
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-on-icon').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('sound-off-icon').classList.toggle('hidden', state.soundEnabled);
+            if (state.soundEnabled) AudioEngine.correct();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        // --- TABU OYUN AYARLARI ---
+        function selectOption(type, value, btnElement) {
+            if (type === 'duration') {
+                state.turnDuration = value;
+                document.querySelectorAll('#duration-options .opt-btn').forEach(b => {
+                    b.className = "opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-navy border border-white/15 hover:border-karahan-gold transition text-white";
+                });
+            } else if (type === 'pass') {
+                state.maxPasses = value;
+                document.querySelectorAll('#pass-options .opt-btn').forEach(b => {
+                    b.className = "opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-navy border border-white/15 hover:border-karahan-gold transition text-white";
+                });
+            }
+            btnElement.className = "opt-btn py-3 rounded-xl font-extrabold text-base bg-karahan-gold text-karahan-dark border border-karahan-gold shadow-md";
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // --- TABU OYUN MOTORU ---
+        function startNewGame() {
+            AudioEngine.init();
+            const tA = document.getElementById('teamA-input').value.trim() || 'Karahanlılar';
+            const tB = document.getElementById('teamB-input').value.trim() || 'Gazneliler';
+            const cat = document.getElementById('game-category-select').value;
+
+            state.teamAName = tA;
+            state.teamBName = tB;
+            state.selectedCategory = cat;
+            state.teamAScore = 0;
+            state.teamBScore = 0;
+            state.currentTeam = 'A';
+
+            // Seçilen kategoriye göre desteyi hazırla ve karıştır
+            const filtered = cat === 'ALL' ? DLT_WORDS : DLT_WORDS.filter(w => w.category === cat);
+            state.deck = shuffleArray(filtered);
+            state.currentCardIndex = 0;
+
+            document.getElementById('teamA-name-display').textContent = state.teamAName;
+            document.getElementById('teamB-name-display').textContent = state.teamBName;
+
+            startTurn();
+        }
+
+        function startTurn() {
+            state.timeLeft = state.turnDuration;
+            state.passesLeft = state.maxPasses;
+            state.isPaused = false;
+            state.turnHistory = [];
+            state.meaningVisible = true;
+
+            updateScoreboardUI();
+            updateTurnHighlightUI();
+            updatePassButtonUI();
+            renderCurrentTabuCard();
+
+            switchView('game-play');
+
+            clearInterval(state.timerInterval);
+            const timerBox = document.getElementById('timer-box');
+            timerBox.classList.remove('timer-urgent');
+            document.getElementById('timer-display').textContent = state.timeLeft;
+
+            state.timerInterval = setInterval(() => {
+                if (state.isPaused) return;
+                state.timeLeft--;
+                document.getElementById('timer-display').textContent = state.timeLeft;
+
+                if (state.timeLeft <= 10 && state.timeLeft > 0) {
+                    timerBox.classList.add('timer-urgent');
+                    AudioEngine.tick();
+                }
+
+                if (state.timeLeft <= 0) {
+                    AudioEngine.gong();
+                    endCurrentTurn();
+                }
+            }, 1000);
+        }
+
+        function updateScoreboardUI() {
+            document.getElementById('teamA-score').textContent = state.teamAScore;
+            document.getElementById('teamB-score').textContent = state.teamBScore;
+        }
+
+        function updateTurnHighlightUI() {
+            const panelA = document.getElementById('teamA-panel');
+            const panelB = document.getElementById('teamB-panel');
+            const badge = document.getElementById('active-turn-badge');
+
+            if (state.currentTeam === 'A') {
+                panelA.className = "p-3 sm:p-5 rounded-2xl bg-karahan-navy border-2 border-karahan-turquoise transition-all shadow-xl shadow-teal-500/20 flex flex-col sm:flex-row items-center justify-between scale-105";
+                panelB.className = "p-3 sm:p-5 rounded-2xl bg-karahan-navy/50 border-2 border-white/10 transition-all opacity-75 flex flex-col sm:flex-row items-center justify-between";
+                badge.className = "inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-karahan-turquoise text-karahan-dark font-extrabold text-sm sm:text-base shadow-md";
+                badge.textContent = `🎯 Sıra: ${state.teamAName} Takımında`;
+            } else {
+                panelB.className = "p-3 sm:p-5 rounded-2xl bg-karahan-navy border-2 border-amber-400 transition-all shadow-xl shadow-amber-500/20 flex flex-col sm:flex-row items-center justify-between scale-105";
+                panelA.className = "p-3 sm:p-5 rounded-2xl bg-karahan-navy/50 border-2 border-white/10 transition-all opacity-75 flex flex-col sm:flex-row items-center justify-between";
+                badge.className = "inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-amber-400 text-karahan-dark font-extrabold text-sm sm:text-base shadow-md";
+                badge.textContent = `🎯 Sıra: ${state.teamBName} Takımında`;
+            }
+        }
+
+        function updatePassButtonUI() {
+            const btn = document.getElementById('pass-action-btn');
+            const txt = document.getElementById('pass-remaining-text');
+            if (state.maxPasses === 999) {
+                txt.textContent = "Sınırsız Hak";
+                btn.disabled = false;
+                btn.classList.remove('opacity-40', 'cursor-not-allowed');
+            } else {
+                txt.textContent = `Kalan: ${state.passesLeft}`;
+                if (state.passesLeft <= 0) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-40', 'cursor-not-allowed');
+                } else {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-40', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function renderCurrentTabuCard() {
+            if (state.currentCardIndex >= state.deck.length) {
+                state.deck = shuffleArray(state.deck);
+                state.currentCardIndex = 0;
+            }
+
+            const card = state.deck[state.currentCardIndex];
+            const cardEl = document.getElementById('active-tabu-card');
+            
+            // Animasyonu yeniden tetikle
+            cardEl.classList.remove('animate-card-pop');
+            void cardEl.offsetWidth;
+            cardEl.classList.add('animate-card-pop');
+
+            document.getElementById('card-category-badge').textContent = card.category;
+            document.getElementById('card-dlt-word').textContent = card.dlt;
+            document.getElementById('card-modern-meaning').textContent = card.tr;
+
+            // Anlam görünürlük durumu
+            const meaningBox = document.getElementById('card-modern-meaning-box');
+            if (state.meaningVisible) {
+                meaningBox.classList.remove('blur-md', 'select-none');
+                document.getElementById('meaning-btn-text').textContent = 'Anlamı Gizle';
+            } else {
+                meaningBox.classList.add('blur-md', 'select-none');
+                document.getElementById('meaning-btn-text').textContent = 'Anlamı Göster';
+            }
+
+            const listEl = document.getElementById('card-forbidden-list');
+            listEl.innerHTML = card.forbidden.map(word => `
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl py-3 px-4 text-center font-extrabold text-lg sm:text-xl text-karahan-crimson shadow-sm flex items-center justify-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-karahan-crimson"></span>
+                    <span>${word}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleMeaningVisibility() {
+            state.meaningVisible = !state.meaningVisible;
+            const meaningBox = document.getElementById('card-modern-meaning-box');
+            if (state.meaningVisible) {
+                meaningBox.classList.remove('blur-md', 'select-none');
+                document.getElementById('meaning-btn-text').textContent = 'Anlamı Gizle';
+            } else {
+                meaningBox.classList.add('blur-md', 'select-none');
+                document.getElementById('meaning-btn-text').textContent = 'Anlamı Göster';
+            }
+        }
+
+        function handleCardAction(action) {
+            if (state.isPaused) return;
+            const currentCard = state.deck[state.currentCardIndex];
+
+            if (action === 'correct') {
+                AudioEngine.correct();
+                if (state.currentTeam === 'A') state.teamAScore++;
+                else state.teamBScore++;
+                state.turnHistory.push({ card: currentCard, status: 'correct' });
+            } else if (action === 'tabu') {
+                AudioEngine.tabu();
+                if (state.currentTeam === 'A') state.teamAScore--;
+                else state.teamBScore--;
+                state.turnHistory.push({ card: currentCard, status: 'tabu' });
+            } else if (action === 'pass') {
+                if (state.maxPasses !== 999 && state.passesLeft <= 0) return;
+                AudioEngine.pass();
+                if (state.maxPasses !== 999) state.passesLeft--;
+                updatePassButtonUI();
+                state.turnHistory.push({ card: currentCard, status: 'pass' });
+            }
+
+            updateScoreboardUI();
+            state.currentCardIndex++;
+            renderCurrentTabuCard();
+        }
+
+        function togglePauseGame() {
+            state.isPaused = !state.isPaused;
+            document.getElementById('pause-overlay').classList.toggle('hidden', !state.isPaused);
+        }
+
+        function endCurrentTurn() {
+            clearInterval(state.timerInterval);
+            state.isPaused = false;
+            document.getElementById('pause-overlay').classList.add('hidden');
+
+            const activeName = state.currentTeam === 'A' ? state.teamAName : state.teamBName;
+            const nextName = state.currentTeam === 'A' ? state.teamBName : state.teamAName;
+
+            document.getElementById('turn-summary-subtitle').textContent = `${activeName} takımı turunu tamamladı!`;
+            document.getElementById('summary-teamA-name').textContent = state.teamAName;
+            document.getElementById('summary-teamB-name').textContent = state.teamBName;
+            document.getElementById('summary-teamA-score').textContent = state.teamAScore;
+            document.getElementById('summary-teamB-score').textContent = state.teamBScore;
+            document.getElementById('next-turn-btn').textContent = `Sıradaki Takıma Geç: ${nextName} →`;
+
+            const historyList = document.getElementById('turn-history-list');
+            if (state.turnHistory.length === 0) {
+                historyList.innerHTML = `<div class="text-slate-400 text-sm italic">Bu turda henüz kart oynanmadı.</div>`;
+            } else {
+                historyList.innerHTML = state.turnHistory.map(item => {
+                    let badge = '';
+                    if (item.status === 'correct') badge = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold">✅ Doğru (+1)</span>';
+                    if (item.status === 'tabu') badge = '<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-xs font-bold">🚫 Tabu (-1)</span>';
+                    if (item.status === 'pass') badge = '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">⏭️ Pas</span>';
+                    return `
+                        <div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-xl text-sm">
+                            <div>
+                                <span class="font-display font-bold text-karahan-gold">${item.card.dlt}</span>
+                                <span class="text-slate-300 ml-2">→ ${item.card.tr}</span>
+                            </div>
+                            ${badge}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            switchView('turn-summary');
+        }
+
+        function startNextTeamTurn() {
+            state.currentTeam = state.currentTeam === 'A' ? 'B' : 'A';
+            startTurn();
+        }
+
+        function finishEntireGame() {
+            AudioEngine.correct();
+            document.getElementById('final-teamA-name').textContent = state.teamAName;
+            document.getElementById('final-teamB-name').textContent = state.teamBName;
+            document.getElementById('final-teamA-score').textContent = state.teamAScore;
+            document.getElementById('final-teamB-score').textContent = state.teamBScore;
+
+            const ann = document.getElementById('winner-announcement');
+            if (state.teamAScore > state.teamBScore) {
+                ann.textContent = `🎉 Şampiyon: ${state.teamAName}!`;
+            } else if (state.teamBScore > state.teamAScore) {
+                ann.textContent = `🎉 Şampiyon: ${state.teamBName}!`;
+            } else {
+                ann.textContent = `🤝 Dostluk Kazandı! Skor Berabere!`;
+            }
+
+            document.getElementById('winner-modal').classList.remove('hidden');
+        }
+
+        function closeWinnerModalAndGoHome() {
+            document.getElementById('winner-modal').classList.add('hidden');
+            switchView('home');
+        }
+
+        // --- KEŞFET & DİJİTAL BİLGİ KARTLARI (100 KELİME) ---
+        let exploreInitialized = false;
+
+        function initExploreView() {
+            if (!exploreInitialized) {
+                const categories = ['ALL', ...new Set(DLT_WORDS.map(w => w.category))];
+                const pillsContainer = document.getElementById('category-pills');
+                pillsContainer.innerHTML = categories.map(cat => {
+                    const label = cat === 'ALL' ? 'Tümü (100)' : cat;
+                    const activeClass = cat === 'ALL' 
+                        ? 'bg-karahan-gold text-karahan-dark border-karahan-gold' 
+                        : 'bg-karahan-dark/70 text-slate-300 border-white/15 hover:border-karahan-turquoise';
+                    return `<button onclick="selectExploreCategory('${cat}', this)" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition ${activeClass}">${label}</button>`;
+                }).join('');
+                exploreInitialized = true;
+            }
+            filterExploreCards();
+        }
+
+        function selectExploreCategory(cat, btn) {
+            state.exploreCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(p => {
+                p.className = 'cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-karahan-dark/70 text-slate-300 border-white/15 hover:border-karahan-turquoise';
+            });
+            btn.className = 'cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-karahan-gold text-karahan-dark border-karahan-gold';
+            filterExploreCards();
+        }
+
+        function createFlashcardHTML(item, isLargeModal = false) {
+            const heightClass = isLargeModal ? 'h-[430px]' : 'h-[320px]';
+            return `
+                <div class="perspective-1000 ${heightClass} cursor-pointer group" onclick="this.querySelector('.flip-inner').classList.toggle('rotate-y-180'); AudioEngine.pass();">
+                    <div class="flip-inner relative w-full h-full transform-style-3d">
+                        
+                        <!-- ÖN YÜZ (DÎVÂNU LUGÂTİ'T-TÜRK) -->
+                        <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-br from-karahan-navy via-slate-900 to-karahan-dark border-2 border-karahan-gold/50 group-hover:border-karahan-gold p-5 flex flex-col justify-between shadow-xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-karahan-gold/15 text-karahan-gold border border-karahan-gold/30">${item.category}</span>
+                                <span class="text-xs font-black text-slate-400">#${item.id}</span>
+                            </div>
+
+                            <div class="text-center my-auto px-2">
+                                <div class="text-xs uppercase tracking-widest text-karahan-turquoise font-bold mb-2">Dîvânu Lugâti't-Türk</div>
+                                <h3 class="font-display ${isLargeModal ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'} font-black text-karahan-gold tracking-wide leading-tight">
+                                    ${item.dlt}
+                                </h3>
+                            </div>
+
+                            <div class="text-center pt-3 border-t border-white/10 flex items-center justify-center gap-2 text-xs font-bold text-slate-300 group-hover:text-karahan-turquoise transition">
+                                <span>🔄 Anlamını ve Notu Görmek İçin Dokun</span>
+                            </div>
+                        </div>
+
+                        <!-- ARKA YÜZ (GÜNÜMÜZ TÜRKÇESİ + KÜLTÜREL NOT + YASAKLI KELİMELER) -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl parchment-card border-2 border-karahan-gold p-5 flex flex-col justify-between text-karahan-dark shadow-xl overflow-y-auto">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-amber-900/15 pb-2 mb-2">
+                                    <span class="font-display font-black text-sm text-karahan-navy">${item.dlt}</span>
+                                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-karahan-turquoise/20 text-karahan-teal">Günümüz Türkçesi</span>
+                                </div>
+                                <h4 class="${isLargeModal ? 'text-2xl' : 'text-lg'} font-extrabold text-karahan-crimson leading-snug mb-2">
+                                    ${item.tr}
+                                </h4>
+                                <p class="${isLargeModal ? 'text-sm' : 'text-xs'} text-slate-700 leading-relaxed bg-amber-900/5 p-2.5 rounded-xl border border-amber-900/10">
+                                    📜 <strong>Kaşgarlı'nın Notu:</strong> ${item.note}
+                                </p>
+                            </div>
+
+                            <div class="mt-2 pt-2 border-t border-amber-900/15">
+                                <div class="text-[10px] font-black uppercase text-karahan-crimson mb-1">🚫 Tabu Yasaklı Kelimeler:</div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${item.forbidden.map(f => `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-200">${f}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterExploreCards() {
+            const query = document.getElementById('explore-search').value.toLowerCase().trim();
+            const filtered = DLT_WORDS.filter(item => {
+                const matchCat = state.exploreCategory === 'ALL' || item.category === state.exploreCategory;
+                const matchQuery = !query || 
+                    item.dlt.toLowerCase().includes(query) || 
+                    item.tr.toLowerCase().includes(query) ||
+                    item.note.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            document.getElementById('explore-count').textContent = filtered.length;
+            const grid = document.getElementById('flashcards-grid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-karahan-navy/50 rounded-2xl border border-white/10">
+                        <div class="text-4xl mb-2">🔍</div>
+                        <p class="text-lg font-bold text-slate-300">Aradığınız kriterlere uygun kelime bulunamadı.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => createFlashcardHTML(item, false)).join('');
+        }
+
+        // --- RASTGELE KART ÇEKİM MODALI ---
+        function openRandomFlashcardModal() {
+            AudioEngine.correct();
+            const randomItem = DLT_WORDS[Math.floor(Math.random() * DLT_WORDS.length)];
+            document.getElementById('random-modal-card-container').innerHTML = createFlashcardHTML(randomItem, true);
+            document.getElementById('random-modal').classList.remove('hidden');
+        }
+
+        function closeRandomModal() {
+            document.getElementById('random-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
